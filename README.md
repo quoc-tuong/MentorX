@@ -1,123 +1,152 @@
-# MentorX
+# Mentor X Frontend
 
-MentorX is a mentor marketplace platform that connects learners with mentors for discovery, job-based support, proposal negotiation, contract delivery, payments, messaging, and administration. This repository contains both the backend API and the frontend web application.
+Mentor X Frontend is the React application for a multi-role mentor marketplace where users can discover mentors, post support requests, compare proposals, pay through wallet and escrow flows, and continue delivery inside a shared workspace.
 
-## Repository structure
+This repository is designed as a real product client, not a landing page demo or a generic admin template.
+
+## Overview
+
+Mentor X separates the product into four practical surfaces:
+
+- `Public marketplace` for browsing mentors, jobs, and courses
+- `User workspace` for managing jobs, proposals received, wallet activity, purchases, and profile settings
+- `MentorHub` for managing profile setup, proposals, contracts, courses, schedule, earnings, and messages
+- `AdminHub` for moderation, mentor verification, support, reports, and operational controls
+
+## Why This Project Is Strong Portfolio Material
+
+- It handles real multi-role application structure rather than a single dashboard flow
+- It includes complex product states such as proposal negotiation, contract readiness, wallet balance, escrow, and messaging
+- It uses typed API integration against a non-trivial backend
+- It supports both legacy local uploads and new Cloudinary-hosted media URLs
+- It has been iterated for responsive behavior on dense operational screens, not just marketing pages
+
+## Product Capabilities
+
+- Authentication and onboarding
+- Mentor discovery and public profile browsing
+- Job posting and job marketplace browsing
+- Proposal review and negotiation support
+- Wallet, payment-return, and escrow-aware UI states
+- Chat and contextual collaboration flows
+- Mentor profile setup, portfolio, availability, and course management
+- Admin review and moderation workflows
+
+## Frontend Architecture
 
 ```text
-MentorX/
-  backend/    Spring Boot API, business logic, integrations, and infrastructure config
-  frontend/   React + TypeScript web client for public, user, mentor, and admin experiences
-  README.md
+src/
+  api/           typed API clients and request wrappers
+  components/    reusable UI and workflow modules
+  layouts/       app shells for public, user, mentor, and admin areas
+  pages/         route-level orchestration
+  store/         client state and auth state
+  types/         shared request and response contracts
+  utils/         formatting, media, and helper utilities
 ```
 
-## Branches
+Key implementation choices:
 
-| Branch | Purpose | Contents |
-| --- | --- | --- |
-| `main` | Combined repository view | `backend/`, `frontend/`, and this README |
-| `Backend` | Backend-focused branch | Backend source at repository root |
-| `Frontend` | Frontend-focused branch | Frontend source at repository root |
+- API calls are centralized in `src/api`
+- Server state is managed with `react-query`
+- Client auth and session state are managed with `zustand`
+- Forms use `react-hook-form` with `zod` validation
+- Layout boundaries are explicit across marketplace, workspace, mentor, and admin areas
 
-## Backend
+## Tech Stack
 
-The backend lives in [`backend/`](./backend) and provides the core product APIs and domain workflows.
+- `React 18`
+- `TypeScript`
+- `Vite`
+- `React Router`
+- `React Query`
+- `Zustand`
+- `React Hook Form`
+- `Zod`
+- `Axios`
+- `Tailwind CSS`
+- `Lucide React`
+- `Radix UI`
 
-### Highlights
+## UI / Engineering Focus
 
-- Modular Spring Boot monolith organized by business domains
-- Authentication with JWT and OAuth2 client integration
-- Mentor discovery, job posting, proposals, and contract lifecycle management
-- Wallet, deposit, escrow, release, refund, and withdrawal flows
-- Chat, notifications, reviews, verification, and moderation features
-- PostgreSQL, Redis, WebSocket, mail, and external payment/media integrations
+This frontend emphasizes product usability over decorative UI:
 
-### Tech stack
+- dense but readable workspace layouts
+- clear state handling for contracts, negotiation, and payments
+- responsive behavior for mobile and laptop workflows
+- role-aware navigation and route protection
+- practical handling of uploaded media and file URLs
 
-- Java 21
-- Spring Boot 3.2.5
-- Spring Security, Spring Data JPA
-- PostgreSQL, Redis
-- Maven
-- Docker Compose
+## Local Development
 
-### Run locally
+### Prerequisites
+
+- `Node.js 18+`
+- `npm`
+- Backend API running locally or accessible through the configured base URL
+
+### Environment Setup
+
+Create a local environment file:
 
 ```bash
-cd backend
 cp .env.example .env
-docker-compose up -d postgres redis
 ```
 
-Windows:
+Example variables:
 
-```powershell
-.\mvnw.cmd spring-boot:run
+```env
+VITE_API_BASE_URL=/api
+VITE_APP_NAME=MentorX
+VITE_GOOGLE_CLIENT_ID=google-client-id
+VITE_GITHUB_CLIENT_ID=github-client-id
 ```
 
-macOS / Linux:
+Use `/api` for local development so the browser calls the Vite dev server and Vite proxies requests to the backend at `http://localhost:8080`. Direct absolute API URLs require the CSP `connect-src` directive to allow that backend origin.
+
+### Run the App
 
 ```bash
-./mvnw spring-boot:run
-```
-
-Default local endpoints:
-
-- API: `http://localhost:8080`
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
-- OpenAPI: `http://localhost:8080/api-docs`
-
-For backend-specific details, see [`backend/README.md`](./backend/README.md).
-
-## Frontend
-
-The frontend lives in [`frontend/`](./frontend) and delivers the MentorX web experience across multiple product surfaces.
-
-### Highlights
-
-- Public marketplace for mentors, jobs, and courses
-- User workspace for jobs, proposals, wallet, purchases, and profile settings
-- MentorHub for mentor profile, proposals, contracts, courses, schedule, earnings, and messaging
-- AdminHub for moderation, verification, support, reports, and operations
-- Typed API integration with React Query and Zustand-based client state
-
-### Tech stack
-
-- React 18
-- TypeScript
-- Vite
-- React Router
-- React Query, Zustand
-- React Hook Form, Zod
-- Tailwind CSS
-
-### Run locally
-
-```bash
-cd frontend
-cp .env.example .env
 npm install
 npm run dev
 ```
 
 Default local URL:
 
-- App: `http://localhost:3000`
+- `http://localhost:3000`
 
-The Vite dev server proxies `/api` and `/uploads` to `http://localhost:8080` by default.
+## Scripts
 
-For frontend-specific details, see [`frontend/README.md`](./frontend/README.md).
+- `npm run dev` starts the local development server
+- `npm run build` builds the production bundle
+- `npm run preview` previews the production build locally
+- `npm run lint` runs ESLint
 
-## Local development notes
+## Build
 
-- Start backend services and API before using frontend flows that depend on live data.
-- Keep real secrets out of git. Use `.env.example` files as templates.
-- The backend supports Docker-based local infrastructure through `backend/docker-compose.yml`.
-- The frontend expects `VITE_API_BASE_URL=/api` for local development unless you intentionally configure a direct backend URL and matching CSP/connect settings.
+```bash
+npm run build
+```
 
-## Documentation
+## Representative Technical Work
 
-- Backend guide: [`backend/README.md`](./backend/README.md)
-- Frontend guide: [`frontend/README.md`](./frontend/README.md)
-- Backend docs: [`backend/docs/`](./backend/docs)
-- Frontend docs: [`frontend/docs/`](./frontend/docs)
+- Multi-layout SPA with route segmentation by product role
+- Wallet and payment return flows integrated into workspace UX
+- Media URL normalization for absolute Cloudinary URLs and legacy `/uploads/...` paths
+- Responsive rework across jobs, mentor, wallet, chat, and admin screens
+- Marketplace pages that preserve operational clarity instead of collapsing into generic SaaS patterns
+
+## Recruiter Notes
+
+If you are reviewing this repository as hiring signal, the strongest parts are:
+
+- product-oriented frontend architecture
+- handling of real business workflows beyond CRUD
+- integration discipline between UI, auth, routing, and API layers
+- practical attention to responsive detail in complex screens
+- separation between public marketplace, customer workspace, mentor workspace, and admin operations
+
+## Related Repository
+
+- Backend API: [mentorx-be](https://github.com/nguyendinhthanhh/mentorx-be)
