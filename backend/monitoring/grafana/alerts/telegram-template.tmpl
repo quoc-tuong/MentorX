@@ -1,0 +1,26 @@
+{{ define "telegram.mentorx.message" }}
+{{- if eq .Status "firing" }}
+🚨 *[ALERT] Cảnh Báo Lỗi Backend MentorX*
+━━━━━━━━━━━━━━━━━━━━━━
+{{ range .Alerts }}
+• *Tên cảnh báo:* {{ .Labels.alertname }}
+• *Mức độ:* `{{ .Labels.severity }}`
+• *Dịch vụ:* `{{ .Labels.service }}`
+• *Môi trường:* `{{ .Labels.environment }}`
+• *Số lượng ERROR (5m):* `{{ .Values.B }}`
+• *Mô tả:* {{ .Annotations.description }}
+• *Thời gian kích hoạt:* {{ .StartsAt.Format "15:04:05 02/01/2006" }}
+{{ if .Annotations.runbook_url }}• *Xem chi tiết:* [Grafana Dashboard / Logs]({{ .Annotations.runbook_url }}){{ end }}
+━━━━━━━━━━━━━━━━━━━━━━
+{{ end }}
+{{- else if eq .Status "resolved" }}
+✅ *[RESOLVED] Backend MentorX Đã Ổn Định*
+━━━━━━━━━━━━━━━━━━━━━━
+{{ range .Alerts }}
+• *Cảnh báo:* {{ .Labels.alertname }}
+• *Dịch vụ:* `{{ .Labels.service }}`
+• *Thời gian giải quyết:* {{ .EndsAt.Format "15:04:05 02/01/2006" }}
+━━━━━━━━━━━━━━━━━━━━━━
+{{ end }}
+{{- end }}
+{{ end }}

@@ -1,0 +1,13 @@
+package com.mentorx.api.feature.moderation.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+/**
+ * Request DTO for moderator/admin requesting additional information from reporter.
+ */
+public record ReportInfoRequest(
+        @NotBlank(message = "Message is required")
+        @Size(max = 1000, message = "Message must not exceed 1000 characters")
+        String message
+) {}

@@ -1,0 +1,76 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: mentorx-backend-alerts
+    folder: Backend
+    interval: 1m
+    rules:
+      - uid: mentorx-backend-error-alert
+        title: Cảnh báo lỗi Backend MentorX
+        condition: C
+        data:
+          - refId: A
+            queryType: range
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: grafanacloud-logs
+            model:
+              editorMode: code
+              expr: sum(count_over_time({app=~"mentorx-api|mentorx-be", level=~"(?i)ERROR"}[5m]))
+              hide: false
+              intervalMs: 15000
+              maxDataPoints: 43200
+              queryType: range
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              datasource:
+                name: Expression
+                type: __expr__
+                uid: __expr__
+              expression: A
+              hide: false
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+          - refId: C
+            queryType: ""
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              datasource:
+                name: Expression
+                type: __expr__
+                uid: __expr__
+              expression: $B > 0
+              hide: false
+              refId: C
+              type: math
+        noDataState: OK
+        execErrState: Error
+        for: 0m
+        annotations:
+          summary: "Phát hiện {{ $values.B.Value }} log ERROR trong 5 phút qua trên backend MentorX"
+          description: |
+            🚨 Hệ thống phát hiện có lỗi ERROR xuất hiện trong log của Backend MentorX!
+            • Service / App: {{ $labels.app }}
+            • Số lượng ERROR: {{ $values.B.Value }}
+            • Thời gian: {{ $labels.startsAt }}
+            • Trạng thái: Firing
+          runbook_url: "https://mentorx.grafana.net"
+        labels:
+          severity: critical
+          service: mentorx-api
+          environment: production
+          team: backend

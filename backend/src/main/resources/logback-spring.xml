@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Include default Spring Boot logback configuration -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml" />
+
+    <!-- Spring Environment Properties -->
+    <springProperty scope="context" name="springAppName" source="spring.application.name" defaultValue="mentorx-be"/>
+    <springProperty scope="context" name="logFile" source="logging.file.name" defaultValue="logs/mentorx-api.log"/>
+    <springProperty scope="context" name="lokiUrl" source="loki.url" />
+    <springProperty scope="context" name="lokiUser" source="loki.user" />
+    <springProperty scope="context" name="lokiPassword" source="loki.password" />
+
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${logFile}</file>
+        <encoder>
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${logFile}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+            <maxFileSize>20MB</maxFileSize>
+            <maxHistory>14</maxHistory>
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <springProfile name="prod">
+        <appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+            <http>
+                <url>${lokiUrl}</url>
+                <auth>
+                    <username>${lokiUser}</username>
+                    <password>${lokiPassword}</password>
+                </auth>
+            </http>
+            <format>
+                <label>
+                    <pattern>app=${springAppName},host=${HOSTNAME},level=%level</pattern>
+                </label>
+                <message>
+                    <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+                </message>
+                <sortByTime>true</sortByTime>
+            </format>
+        </appender>
+
+        <!-- Async appender to prevent Loki from blocking the main thread -->
+        <appender name="ASYNC_LOKI" class="ch.qos.logback.classic.AsyncAppender">
+            <appender-ref ref="LOKI" />
+        </appender>
+    </springProfile>
+
+    <!-- Root Logger Configuration.
+         springProfile must wrap <root>, not be nested inside it — Logback/Spring Boot warns
+         ("<springProfile> elements cannot be nested within an <appender>, <logger> or <root>
+         element") and does not reliably apply the conditional appender-ref otherwise. -->
+    <springProfile name="prod">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE" />
+            <appender-ref ref="FILE" />
+            <appender-ref ref="ASYNC_LOKI" />
+        </root>
+    </springProfile>
+    <springProfile name="!prod">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE" />
+            <appender-ref ref="FILE" />
+        </root>
+    </springProfile>
+</configuration>
